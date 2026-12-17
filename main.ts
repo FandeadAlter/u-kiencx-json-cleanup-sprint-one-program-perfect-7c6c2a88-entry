@@ -8,7 +8,10 @@ const entry: string = `// JSON cleanup: keep the first record per id, sort ids n
 // Reads a JSON array from stdin; writes only the cleaned JSON array.
 const { readFileSync } = require("node:fs");
 
-const records = JSON.parse(readFileSync(0, "utf8"));
+// Strip a leading byte-order mark if present: JSON.parse rejects it,
+// while surrounding whitespace is already accepted.
+const text = readFileSync(0, "utf8").replace(/^\\uFEFF/, "");
+const records = JSON.parse(text);
 
 // One pass indexing by id: Map.has() keeps the first record seen for
 // each id, so later duplicates carrying different data are dropped.
